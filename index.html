@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odunayo's Math Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-50 min-h-screen font-sans flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-6 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-bold">Math Challenge: Reading Tables</h1>
+            <div class="bg-blue-800 px-4 py-2 rounded-full text-lg font-bold">
+                Progress: <span id="progress-text">0 / 40</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-6 flex flex-col md:flex-row gap-8 items-start mt-4">
+        
+        <!-- Left Side: The Table -->
+        <div class="w-full md:w-1/2 bg-white rounded-2xl shadow-lg p-8 border-t-8 border-blue-500">
+            <h2 id="table-title" class="text-2xl font-bold text-gray-800 mb-6 text-center">Table 1: Favorite Sports</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xl">
+                    <thead>
+                        <tr class="bg-gray-100 border-b-2 border-gray-300">
+                            <th class="p-4"></th>
+                            <th id="col1-header" class="p-4 font-bold text-blue-700">Soccer</th>
+                            <th id="col2-header" class="p-4 font-bold text-blue-700">Basketball</th>
+                            <th class="p-4 font-bold text-gray-800 bg-gray-200">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-200">
+                            <th id="row1-header" class="p-4 font-bold text-green-700">Grade 7</th>
+                            <td id="cell-1-1" class="p-4 font-semibold text-gray-700">10</td>
+                            <td id="cell-1-2" class="p-4 font-semibold text-gray-700">5</td>
+                            <td id="cell-1-total" class="p-4 font-bold text-gray-800 bg-gray-50">15</td>
+                        </tr>
+                        <tr class="border-b border-gray-200">
+                            <th id="row2-header" class="p-4 font-bold text-green-700">Grade 8</th>
+                            <td id="cell-2-1" class="p-4 font-semibold text-gray-700">8</td>
+                            <td id="cell-2-2" class="p-4 font-semibold text-gray-700">12</td>
+                            <td id="cell-2-total" class="p-4 font-bold text-gray-800 bg-gray-50">20</td>
+                        </tr>
+                        <tr class="bg-gray-200 border-t-2 border-gray-400">
+                            <th class="p-4 font-bold text-gray-800">Total</th>
+                            <td id="col1-total" class="p-4 font-bold text-gray-800">18</td>
+                            <td id="col2-total" class="p-4 font-bold text-gray-800">17</td>
+                            <td id="grand-total" class="p-4 font-black text-black text-2xl">35</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="mt-6 text-gray-500 italic text-center text-lg">Use this table to answer the question on the right.</p>
+        </div>
+
+        <!-- Right Side: The Interactive Question -->
+        <div class="w-full md:w-1/2 bg-white rounded-2xl shadow-lg p-8 border-t-8 border-green-500 flex flex-col">
+            
+            <div id="completion-screen" class="hidden text-center py-10">
+                <h2 class="text-4xl font-black text-green-600 mb-4">You Did It! 🎉</h2>
+                <p class="text-xl text-gray-700">You completed all 40 questions successfully. Awesome job reading the tables!</p>
+            </div>
+
+            <div id="question-container">
+                <h3 class="text-gray-500 font-bold uppercase tracking-wider mb-2">Question <span id="q-number">1</span></h3>
+                <p id="question-text" class="text-3xl font-bold text-gray-800 mb-8 leading-tight">
+                    How many Grade 7 students like Soccer?
+                </p>
+
+                <div class="mb-6">
+                    <label for="answer-input" class="block text-lg font-medium text-gray-700 mb-2">Type your answer here:</label>
+                    <input type="text" id="answer-input" autocomplete="off" class="w-full text-3xl p-4 border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-200 outline-none transition-all" placeholder="Enter number or word...">
+                </div>
+
+                <div id="feedback-box" class="hidden mb-6 p-4 rounded-xl text-lg font-bold">
+                    <!-- Feedback message goes here -->
+                </div>
+
+                <button id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-2xl py-4 rounded-xl shadow-lg transition-transform transform hover:scale-[1.02] active:scale-95">
+                    Check Answer
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const questions = [
+            // TABLE 1 QUESTIONS
+            { q: "How many Grade 7 students like Soccer?", a: "10", table: 1 },
+            { q: "How many Grade 7 students like Basketball?", a: "5", table: 1 },
+            { q: "How many Grade 8 students like Soccer?", a: "8", table: 1 },
+            { q: "How many Grade 8 students like Basketball?", a: "12", table: 1 },
+            { q: "What is the total number of Grade 7 students?", a: "15", table: 1 },
+            { q: "What is the total number of Grade 8 students?", a: "20", table: 1 },
+            { q: "How many students like Soccer in total?", a: "18", table: 1 },
+            { q: "How many students like Basketball in total?", a: "17", table: 1 },
+            { q: "What is the overall grand total of students?", a: "35", table: 1 },
+            { q: "Type the word 'Soccer' or 'Basketball': Which sport is liked by 12 Grade 8 students?", a: "basketball", table: 1 },
+            
+            // TABLE 2 QUESTIONS
+            { q: "We have a new table! How many Boys like Dogs?", a: "6", table: 2 },
+            { q: "How many Boys like Cats?", a: "2", table: 2 },
+            { q: "How many Girls like Dogs?", a: "4", table: 2 },
+            { q: "How many Girls like Cats?", a: "6", table: 2 },
+            { q: "What is the total number of Boys?", a: "8", table: 2 },
+            { q: "What is the total number of Girls?", a: "10", table: 2 },
+            { q: "How many students like Dogs in total?", a: "10", table: 2 },
+            { q: "How many students like Cats in total?", a: "8", table: 2 },
+            { q: "What is the overall grand total of students in this table?", a: "18", table: 2 },
+            { q: "Type 'Boys' or 'Girls': Who has a higher total number of students?", a: "girls", table: 2 },
+
+            // TABLE 3 QUESTIONS
+            { q: "New table! How many Grade 7 students like Red?", a: "12", table: 3 },
+            { q: "How many Grade 7 students like Blue?", a: "8", table: 3 },
+            { q: "How many Grade 8 students like Red?", a: "5", table: 3 },
+            { q: "How many Grade 8 students like Blue?", a: "15", table: 3 },
+            { q: "What is the total number of Grade 7 students here?", a: "20", table: 3 },
+            { q: "What is the total number of Grade 8 students here?", a: "20", table: 3 },
+            { q: "How many students like Red in total?", a: "17", table: 3 },
+            { q: "How many students like Blue in total?", a: "23", table: 3 },
+            { q: "What is the overall grand total of students in this table?", a: "40", table: 3 },
+            { q: "Type 'Red' or 'Blue': Which color is liked by 15 Grade 8 students?", a: "blue", table: 3 },
+
+            // TABLE 4 QUESTIONS
+            { q: "Last table! How many Kids drink Milk?", a: "8", table: 4 },
+            { q: "How many Kids drink Juice?", a: "2", table: 4 },
+            { q: "How many Adults drink Milk?", a: "3", table: 4 },
+            { q: "How many Adults drink Juice?", a: "7", table: 4 },
+            { q: "What is the total number of Kids?", a: "10", table: 4 },
+            { q: "What is the total number of Adults?", a: "10", table: 4 },
+            { q: "How many people drink Milk in total?", a: "11", table: 4 },
+            { q: "How many people drink Juice in total?", a: "9", table: 4 },
+            { q: "What is the grand total of people in this table?", a: "20", table: 4 },
+            { q: "Type 'Kids' or 'Adults': Who drinks more milk?", a: "kids", table: 4 }
+        ];
+
+        const tableDataList = [
+            { // Table 1
+                title: "Table 1: Favorite Sports", col1: "Soccer", col2: "Basketball",
+                row1: "Grade 7", row2: "Grade 8",
+                c11: "10", c12: "5", r1Tot: "15",
+                c21: "8", c22: "12", r2Tot: "20",
+                c1Tot: "18", c2Tot: "17", gTot: "35"
+            },
+            { // Table 2
+                title: "Table 2: Favorite Pets", col1: "Dogs", col2: "Cats",
+                row1: "Boys", row2: "Girls",
+                c11: "6", c12: "2", r1Tot: "8",
+                c21: "4", c22: "6", r2Tot: "10",
+                c1Tot: "10", c2Tot: "8", gTot: "18"
+            },
+            { // Table 3
+                title: "Table 3: Favorite Colors", col1: "Red", col2: "Blue",
+                row1: "Grade 7", row2: "Grade 8",
+                c11: "12", c12: "8", r1Tot: "20",
+                c21: "5", c22: "15", r2Tot: "20",
+                c1Tot: "17", c2Tot: "23", gTot: "40"
+            },
+            { // Table 4
+                title: "Table 4: Morning Drink", col1: "Milk", col2: "Juice",
+                row1: "Kids", row2: "Adults",
+                c11: "8", c12: "2", r1Tot: "10",
+                c21: "3", c22: "7", r2Tot: "10",
+                c1Tot: "11", c2Tot: "9", gTot: "20"
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentTableNum = 1;
+
+        const ui = {
+            qNumber: document.getElementById('q-number'),
+            qText: document.getElementById('question-text'),
+            input: document.getElementById('answer-input'),
+            btn: document.getElementById('submit-btn'),
+            feedback: document.getElementById('feedback-box'),
+            progress: document.getElementById('progress-text'),
+            container: document.getElementById('question-container'),
+            completion: document.getElementById('completion-screen')
+        };
+
+        function switchTable(index) {
+            const data = tableDataList[index];
+            document.getElementById('table-title').textContent = data.title;
+            document.getElementById('col1-header').textContent = data.col1;
+            document.getElementById('col2-header').textContent = data.col2;
+            document.getElementById('row1-header').textContent = data.row1;
+            document.getElementById('row2-header').textContent = data.row2;
+            
+            document.getElementById('cell-1-1').textContent = data.c11;
+            document.getElementById('cell-1-2').textContent = data.c12;
+            document.getElementById('cell-1-total').textContent = data.r1Tot;
+            
+            document.getElementById('cell-2-1').textContent = data.c21;
+            document.getElementById('cell-2-2').textContent = data.c22;
+            document.getElementById('cell-2-total').textContent = data.r2Tot;
+            
+            document.getElementById('col1-total').textContent = data.c1Tot;
+            document.getElementById('col2-total').textContent = data.c2Tot;
+            document.getElementById('grand-total').textContent = data.gTot;
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= questions.length) {
+                ui.container.classList.add('hidden');
+                ui.completion.classList.remove('hidden');
+                return;
+            }
+
+            if (questions[currentIndex].table !== currentTableNum) {
+                currentTableNum = questions[currentIndex].table;
+                switchTable(currentTableNum - 1);
+            }
+
+            ui.qNumber.textContent = currentIndex + 1;
+            ui.qText.textContent = questions[currentIndex].q;
+            ui.input.value = "";
+            ui.input.focus();
+            ui.feedback.classList.add('hidden');
+            ui.progress.textContent = `${currentIndex} / 40`;
+            ui.btn.textContent = "Check Answer";
+            ui.btn.classList.replace('bg-green-600', 'bg-blue-600');
+            ui.btn.classList.replace('hover:bg-green-700', 'hover:bg-blue-700');
+        }
+
+        function checkAnswer() {
+            const userAnswer = ui.input.value.trim().toLowerCase();
+            const correctAnswer = questions[currentIndex].a.toLowerCase();
+
+            if (userAnswer === correctAnswer) {
+                ui.feedback.textContent = "Correct! Great job! 🎉";
+                ui.feedback.className = "mb-6 p-4 rounded-xl text-lg font-bold bg-green-100 text-green-800 border-2 border-green-300";
+                ui.feedback.classList.remove('hidden');
+                
+                ui.btn.textContent = "Next Question →";
+                ui.btn.classList.replace('bg-blue-600', 'bg-green-600');
+                ui.btn.classList.replace('hover:bg-blue-700', 'hover:bg-green-700');
+                
+                ui.btn.onclick = () => {
+                    currentIndex++;
+                    ui.btn.onclick = checkAnswer;
+                    loadQuestion();
+                };
+            } else {
+                ui.feedback.textContent = "Not quite. Look carefully at the rows and columns again. You can do it!";
+                ui.feedback.className = "mb-6 p-4 rounded-xl text-lg font-bold bg-red-100 text-red-800 border-2 border-red-300";
+                ui.feedback.classList.remove('hidden');
+                ui.input.focus();
+            }
+        }
+
+        ui.btn.onclick = checkAnswer;
+        ui.input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (ui.btn.textContent.includes("Next")) {
+                    ui.btn.onclick();
+                } else {
+                    checkAnswer();
+                }
+            }
+        });
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
